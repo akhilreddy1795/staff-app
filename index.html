@@ -16,7 +16,11 @@
 <body>
 <iframe id="app" title="Staff App"></iframe>
 <script>
-  var APP_URL = "https://script.google.com/macros/s/AKfycbwCTp1SCNNPTXCZHOQWKbiKSpQShbcOhrGwKynwYRRccylLxO1D7vDvdYi0NCXCc04s/exec";
+  // Staff App wrapper (Dec 3, 2026): hosts the Apps Script app in a frame
+  // so Google's "created by a Google Apps Script user" banner never shows.
+  // PRODUCTION (flipped Dec 3, 2026 with staff prod v12) — APP_URL points
+  // at the PROD deployment.
+  var APP_URL = "https://script.google.com/macros/s/AKfycbwXRqE5Yg1LmRXMafjOKzHKGkjZkY-WFEU_vR_ztD1aV9GfpfGynvOsbg1PTh9W2mnTbA/exec";
   var store = new URLSearchParams(location.search).get("store") || "";
   document.getElementById("app").src = APP_URL + (store ? "?store=" + encodeURIComponent(store) : "");
 </script>
