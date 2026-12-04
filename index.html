@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff App</title>
+<link rel="apple-touch-icon" href="https://drive.google.com/uc?export=view&id=13kBMg_16XfsT6LBz_QgZ20WpwLoWfLIb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Staff App">
+<meta name="theme-color" content="#0B4A2F">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #f4f1e6; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Staff App"></iframe>
+<script>
+  var APP_URL = "https://script.google.com/macros/s/AKfycbwCTp1SCNNPTXCZHOQWKbiKSpQShbcOhrGwKynwYRRccylLxO1D7vDvdYi0NCXCc04s/exec";
+  var store = new URLSearchParams(location.search).get("store") || "";
+  document.getElementById("app").src = APP_URL + (store ? "?store=" + encodeURIComponent(store) : "");
+</script>
+</body>
+</html>
