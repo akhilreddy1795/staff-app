@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shashi HQ</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shashi HQ">
+<meta name="theme-color" content="#07365a">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #07365a; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Shashi HQ"></iframe>
+<script>
+  // Shashi HQ wrapper (Dec 8, 2026): hosts the LIVE manager console in a
+  // frame so Google's "created by a Google Apps Script user" banner never
+  // shows, and carries the console's own home-screen icon + title.
+  // Same pattern as the staff app wrapper (live since Dec 3, 2026).
+  // APP_URL points at the LIVE console deployment (console v33, R4).
+  var APP_URL = "https://script.google.com/macros/s/AKfycbypl5cecBXaM3v1-CgKqu7w4RF2YivczRgrd7r79u5QKWNg5d2tAeXRC_K0OqpWXKU/exec";
+  document.getElementById("app").src = APP_URL;
+</script>
+</body>
+</html>
