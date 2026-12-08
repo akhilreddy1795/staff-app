@@ -4,17 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff App</title>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="https://drive.google.com/uc?export=view&id=13kBMg_16XfsT6LBz_QgZ20WpwLoWfLIb">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Staff App">
 <meta name="theme-color" content="#0B4A2F">
 <style>
   html, body { margin: 0; padding: 0; height: 100%; background: #f4f1e6; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .sheet {
+    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 10;
+    background: #0B4A2F; color: #f4f1e6; border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.35);
+    padding: 12px 14px; display: none;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .sheet.show { display: block; }
+  .sheet .row { display: flex; align-items: center; gap: 12px; }
+  .sheet img.badge { width: 44px; height: 44px; border-radius: 10px; flex: 0 0 auto; }
+  .sheet .txt { flex: 1 1 auto; min-width: 0; }
+  .sheet .t1 { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .sheet .t2 { font-size: 12.5px; opacity: .85; line-height: 1.35; margin-top: 2px; }
+  .sheet button.install {
+    flex: 0 0 auto; background: #f4f1e6; color: #0B4A2F; border: 0;
+    font-size: 15px; font-weight: 700; padding: 10px 18px; border-radius: 10px; cursor: pointer;
+  }
+  .sheet button.x {
+    position: absolute; top: 6px; right: 10px; background: none; border: 0;
+    color: #f4f1e6; opacity: .75; font-size: 18px; line-height: 1; padding: 4px; cursor: pointer;
+  }
+  .sheet ol { margin: 10px 0 2px; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+  .sheet ol svg { vertical-align: -3px; }
 </style>
 </head>
 <body>
 <iframe id="app" title="Staff App"></iframe>
+
+<!-- Android/Chrome one-tap install (suggestions item 41, Dec 8, 2026).
+     Shown only when Chrome fires beforeinstallprompt; the app loads behind
+     it exactly as before, so a first-time scanner can ignore it safely. -->
+<div class="sheet" id="installBar" role="dialog" aria-label="Install the Staff App">
+  <button class="x" id="installX" aria-label="Dismiss">&times;</button>
+  <div class="row">
+    <img class="badge" src="icon-192.png" alt="">
+    <div class="txt">
+      <div class="t1">Put Staff App on your Home Screen</div>
+      <div class="t2">One tap — no typing the address again.</div>
+    </div>
+    <button class="install" id="installBtn">Install</button>
+  </div>
+</div>
+
+<!-- iPhone: iOS has no install prompt for anyone, so show the two taps.
+     The app loads behind this card exactly as before. -->
+<div class="sheet" id="iosCard" role="dialog" aria-label="Add Staff App to your Home Screen">
+  <button class="x" id="iosX" aria-label="Dismiss">&times;</button>
+  <div class="row">
+    <img class="badge" src="icon-192.png" alt="">
+    <div class="txt">
+      <div class="t1">Put Staff App on your Home Screen</div>
+    </div>
+  </div>
+  <ol>
+    <li>Tap the Share button
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f4f1e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+      at the bottom of Safari</li>
+    <li>Scroll down and tap <b>Add to Home Screen</b></li>
+  </ol>
+  <div class="t2">Then open Staff App from your Home Screen. Close this card to use the app right here.</div>
+</div>
+
 <script>
   // Staff App wrapper (Dec 3, 2026): hosts the Apps Script app in a frame
   // so Google's "created by a Google Apps Script user" banner never shows.
@@ -23,6 +83,58 @@
   var APP_URL = "https://script.google.com/macros/s/AKfycbwXRqE5Yg1LmRXMafjOKzHKGkjZkY-WFEU_vR_ztD1aV9GfpfGynvOsbg1PTh9W2mnTbA/exec";
   var store = new URLSearchParams(location.search).get("store") || "";
   document.getElementById("app").src = APP_URL + (store ? "?store=" + encodeURIComponent(store) : "");
+
+  // --- Item 41 (Dec 8, 2026): install help, layered OVER the normal flow.
+  // The iframe above loads exactly as it always has in every case below;
+  // the cards are dismissible and never block the app.
+  (function () {
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+      || window.navigator.standalone === true;
+    if (standalone) return; // opened from the Home Screen: nothing to offer
+
+    // Service worker: registers the wrapper shell for Chrome installability.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () { /* page works without it */ });
+      });
+    }
+
+    function dismissed(key) { try { return sessionStorage.getItem(key) === "1"; } catch (e) { return false; } }
+    function dismiss(key, el) {
+      try { sessionStorage.setItem(key, "1"); } catch (e) {}
+      el.classList.remove("show");
+    }
+
+    // Android / Chrome: the browser offers the install; we surface the button.
+    var deferredPrompt = null;
+    var bar = document.getElementById("installBar");
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!dismissed("sa-install-x")) bar.classList.add("show");
+    });
+    document.getElementById("installBtn").addEventListener("click", function () {
+      if (!deferredPrompt) { bar.classList.remove("show"); return; }
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        bar.classList.remove("show");
+      });
+    });
+    document.getElementById("installX").addEventListener("click", function () { dismiss("sa-install-x", bar); });
+    window.addEventListener("appinstalled", function () { bar.classList.remove("show"); });
+
+    // iPhone / iPad Safari: no prompt exists — show the two taps.
+    var ua = window.navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/.test(ua)
+      || (/Macintosh/.test(ua) && window.navigator.maxTouchPoints > 1); // iPadOS 13+ poses as a Mac
+    var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    if (isIOS && isSafari && !dismissed("sa-ios-x")) {
+      var card = document.getElementById("iosCard");
+      card.classList.add("show");
+      document.getElementById("iosX").addEventListener("click", function () { dismiss("sa-ios-x", card); });
+    }
+  })();
 </script>
 </body>
 </html>
